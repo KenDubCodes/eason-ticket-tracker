@@ -1,0 +1,30 @@
+# Edit this file to change what is tracked. Claude can edit it for you on request.
+
+tour_code: easonchan-2026-concert     # from https://www.moretickets.com/tour-detail/<tour_code>
+ticket_quantity: 2                   # tickets bought together
+seated_together: true                # only listings whose seats are together
+
+# Concerts to watch (local Hong Kong date of the show). Add or remove lines freely.
+concerts:
+  - date: 2027-01-30
+  - date: 2027-02-13
+  - date: 2027-02-17
+  - date: 2027-02-20
+
+# Face-value ticket types to track separately (names as shown on MoreTickets).
+categories:
+  - HKD 980
+  - HKD 1280
+
+alerts:
+  below_average_pct: 20      # alert when price is this % below the trailing average
+  average_window_days: 7     # length of the trailing average
+  warmup_days: 7             # no alerts until this many days of history exist
+  all_time_low: true         # also alert on a new all-time low
+  cooldown_hours: 2          # per concert + ticket type
+
+report:
+  hour_hkt: 12               # daily chart sent at/after this hour, Hong Kong time
+
+end_date: 2027-02-20         # tracker stops after this date (HKT)
+timezone: Asia/Hong_Kong
