@@ -15,30 +15,26 @@ def _target() -> str | None:
     return f"{server}/{topic}"
 
 
-def _headers(title: str, tags: str, priority: str, click: str | None) -> dict:
-    h = {"Title": title, "Tags": tags, "Priority": priority}
-    if click:
-        h["Click"] = click
-    token = os.environ.get("NTFY_TOKEN", "").strip()
-    if token:
-        h["Authorization"] = f"Bearer {token}"
-    return h
-
-
 def send(title: str, message: str, *, tags: str = "ticket", priority: str = "default",
          click: str | None = None, attachment: Path | None = None) -> bool:
     url = _target()
     if not url:
         print(f"[ntfy disabled] {title}\n{message}")
         return False
-    h = _headers(title, tags, priority, click)
+    # Options go in query parameters, which carry UTF-8 (Chinese album names) and newlines safely.
+    params = {"title": title, "tags": tags, "priority": priority}
+    if click:
+        params["click"] = click
+    headers = {}
+    token = os.environ.get("NTFY_TOKEN", "").strip()
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
     if attachment:
-        # ntfy takes the file as the body and the text in the Message header.
-        h["Filename"] = attachment.name
-        h["Message"] = message.replace("\n", "\\n")
-        r = requests.put(url, data=attachment.read_bytes(), headers=h, timeout=60)
+        params["message"] = message
+        params["filename"] = attachment.name
+        r = requests.put(url, params=params, data=attachment.read_bytes(), headers=headers, timeout=60)
     else:
-        r = requests.post(url, data=message.encode("utf-8"), headers=h, timeout=30)
+        r = requests.post(url, params=params, data=message.encode("utf-8"), headers=headers, timeout=30)
     if r.status_code >= 300:
         print(f"ntfy error {r.status_code}: {r.text[:200]}")
         return False

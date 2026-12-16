@@ -4,12 +4,16 @@ tour_code: easonchan-2026-concert     # from https://www.moretickets.com/tour-de
 ticket_quantity: 2                   # tickets bought together
 seated_together: true                # only listings whose seats are together
 
-# Concerts to watch (local Hong Kong date of the show). Add or remove lines freely.
+# Concerts to watch (local Hong Kong date of the show) and the album recorded that night.
 concerts:
   - date: 2027-01-30
+    album: 《The Line-Up》
   - date: 2027-02-13
+    album: 《It's me 反正是我》
   - date: 2027-02-17
+    album: 《我的快樂時代》
   - date: 2027-02-20
+    album: 《U87》
 
 # Face-value ticket types to track separately (names as shown on MoreTickets).
 categories:

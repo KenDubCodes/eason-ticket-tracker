@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def load_config(path: Path = ROOT / "config.yaml") -> dict:
     cfg = yaml.safe_load(path.read_text(encoding="utf-8"))
+    cfg["albums"] = {str(c["date"]): c.get("album", "") for c in cfg["concerts"]}
     cfg["concerts"] = [str(c["date"]) for c in cfg["concerts"]]
     cfg["end_date"] = str(cfg["end_date"])
     return cfg
@@ -85,7 +86,7 @@ def run(force_report: bool = False, client: site.Client | None = None, now: date
         past = [h for h in history if h["concert_date"] == r["concert_date"] and h["category"] == r["category"]]
         reasons = alerts.check(past, r["price"], now, cfg["alerts"])
         if reasons and alerts.cooled_down(last_alert.get(key), now, cfg["alerts"]["cooldown_hours"]):
-            when = datetime.fromisoformat(r["concert_date"]).strftime("%a %d %b")
+            when = report.concert_label(r["concert_date"], cfg["albums"], "%a %d %b")
             seat = f", row {r['row']}" if r["row"] else ""
             msg = (f"{r['category']} ticket, 2 seats together: HK${r['price']:,.0f} each{seat}.\n"
                    + "\n".join(f"- {x}" for x in reasons)
@@ -99,8 +100,9 @@ def run(force_report: bool = False, client: site.Client | None = None, now: date
     due = local.hour >= cfg["report"]["hour_hkt"] and state.get("last_report_date") != today.isoformat()
     if force_report or due:
         all_rows = history + rows
-        chart = report.build_chart(all_rows, concerts, cfg["categories"], tz, ROOT / "reports" / "latest.png", today)
-        text = report.summary_text(all_rows, concerts, cfg["categories"], tz, today)
+        chart = report.build_chart(all_rows, concerts, cfg["categories"], tz, ROOT / "reports" / "latest.png", today,
+                                   albums=cfg["albums"])
+        text = report.summary_text(all_rows, concerts, cfg["categories"], tz, today, albums=cfg["albums"])
         if notify.send(f"Eason Chan daily price report {today:%d %b}", text, tags="chart_with_upwards_trend",
                        attachment=chart) or force_report:
             state["last_report_date"] = today.isoformat()

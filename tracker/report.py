@@ -12,8 +12,21 @@ matplotlib.use("Agg")
 import matplotlib.dates as mdates  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 
+_FONT = Path(__file__).resolve().parent / "fonts" / "NotoSansTC-subset.ttf"
+if _FONT.exists():  # Chinese album names; subset of Noto Sans TC (OFL)
+    from matplotlib import font_manager
+
+    font_manager.fontManager.addfont(str(_FONT))
+    matplotlib.rcParams["font.family"] = font_manager.FontProperties(fname=str(_FONT)).get_name()
+
 COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600"]  # validated categorical slots, fixed order
 TEXT, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
+
+
+def concert_label(concert: str, albums: dict | None, fmt: str = "%d %b") -> str:
+    label = datetime.fromisoformat(concert).strftime(fmt)
+    album = (albums or {}).get(concert)
+    return f"{label} {album}" if album else label
 
 
 def daily_lows(rows: list[dict], tz: ZoneInfo) -> dict[tuple[str, str], dict[date, float]]:
@@ -29,7 +42,7 @@ def daily_lows(rows: list[dict], tz: ZoneInfo) -> dict[tuple[str, str], dict[dat
 
 
 def build_chart(rows: list[dict], concerts: list[str], categories: list[str], tz: ZoneInfo,
-                path: Path, today: date) -> Path:
+                path: Path, today: date, albums: dict | None = None) -> Path:
     lows = daily_lows(rows, tz)
     n = len(concerts)
     cols = 2 if n > 1 else 1
@@ -38,8 +51,8 @@ def build_chart(rows: list[dict], concerts: list[str], categories: list[str], tz
     fig.patch.set_facecolor("white")
     for i, concert in enumerate(concerts):
         ax = axes[i // cols][i % cols]
-        title = datetime.fromisoformat(concert).strftime("%a %d %b %Y")
-        ax.set_title(title, loc="left", fontsize=11, color=TEXT, fontweight="bold")
+        title = concert_label(concert, albums, "%a %d %b %Y")
+        ax.set_title(title, loc="left", fontsize=11, color=TEXT)
         any_data = False
         for j, cat in enumerate(categories):
             series = sorted(lows.get((concert, cat), {}).items())
@@ -82,7 +95,7 @@ def build_chart(rows: list[dict], concerts: list[str], categories: list[str], tz
 
 
 def summary_text(rows: list[dict], concerts: list[str], categories: list[str], tz: ZoneInfo,
-                 today: date) -> str:
+                 today: date, albums: dict | None = None) -> str:
     lows = daily_lows(rows, tz)
     lines = []
     for concert in concerts:
@@ -99,5 +112,5 @@ def summary_text(rows: list[dict], concerts: list[str], categories: list[str], t
                 diff = t - prev[-1]
                 delta = f" ({'+' if diff >= 0 else '-'}{abs(diff):,.0f})"
             parts.append(f"{cat}: HK${t:,.0f}{delta}")
-        lines.append(f"{datetime.fromisoformat(concert):%d %b}: " + ", ".join(parts))
+        lines.append(f"{concert_label(concert, albums)}: " + ", ".join(parts))
     return "\n".join(lines)

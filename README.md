@@ -15,7 +15,8 @@ face-value tickets, and sends phone notifications through [ntfy](https://ntfy.sh
 3. **Actions** tab > *Track ticket prices* > *Run workflow* to test (tick "Send the daily report now").
 
 ## Changing what is tracked
-Edit `config.yaml`: concert dates, ticket types, alert threshold, cooldown, report hour.
+Edit `config.yaml`: concert dates and albums, ticket types, alert threshold, cooldown, report hour.
+Chart font: a small subset of Noto Sans TC (`tracker/fonts`, OFL) covering the 26 album titles; re-subset it if a new title uses other Chinese characters.
 
 ## Data
 - `data/prices.csv`: every check (UTC time, concert, ticket type, lowest price per ticket, listing count, row).
