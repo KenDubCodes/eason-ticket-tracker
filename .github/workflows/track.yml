@@ -11,6 +11,10 @@ on:
         description: "Send the daily report now"
         type: boolean
         default: false
+      test:
+        description: "Only send a TEST alert and report with made-up numbers"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -30,13 +34,20 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
+      - name: Send test notifications
+        if: ${{ inputs.test }}
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
+        run: python -m tracker.test_notify
       - name: Check prices
+        if: ${{ !inputs.test }}
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
         run: python -m tracker.run ${{ inputs.report && '--report' || '' }}
       - name: Save history
-        if: always()
+        if: ${{ always() && !inputs.test }}
         run: |
           git config user.name "ticket-tracker-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
