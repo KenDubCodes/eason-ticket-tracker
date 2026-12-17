@@ -1,10 +1,8 @@
 name: Track ticket prices
 
 on:
-  schedule:
-    # Every 15 minutes, off the hour (GitHub runs on-the-hour jobs late more often).
-    # Free in a public repo. GitHub may still delay or skip some scheduled runs when busy.
-    - cron: "7,22,37,52 * * * *"
+  # Started every 15 minutes by an outside timer (cron-job.org) calling the workflow_dispatch API,
+  # because GitHub's own schedule skipped most runs.
   workflow_dispatch:
     inputs:
       report:
