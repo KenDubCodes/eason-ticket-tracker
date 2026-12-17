@@ -2,9 +2,9 @@ name: Track ticket prices
 
 on:
   schedule:
-    # Every 30 minutes, off the hour (GitHub runs on-the-hour jobs late more often).
-    # Make the repo public, then change to "7,22,37,52 * * * *" for every 15 minutes at no cost.
-    - cron: "7,37 * * * *"
+    # Every 15 minutes, off the hour (GitHub runs on-the-hour jobs late more often).
+    # Free in a public repo. GitHub may still delay or skip some scheduled runs when busy.
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
     inputs:
       report:
